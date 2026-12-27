@@ -8,7 +8,7 @@ import {
   doc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-// ⚠️ MUY IMPORTANTE: Dejá acá TU configuración real de Firebase
+// ⚠️ DEJÁ ACÁ TU CONFIGURACIÓN REAL DE FIREBASE (NO LA REEMPLACES POR ESTAS PALABRAS)
 const firebaseConfig = {
   apiKey: "TU_API_KEY",
   authDomain: "TU_AUTH_DOMAIN",
@@ -21,7 +21,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Colección principal de Firestore
+// Tu colección exacta en Firestore
 const colRef = collection(db, "canciones");
 
 let canciones = [];
@@ -30,34 +30,29 @@ let textoBusqueda = "";
 const inputBuscador = document.getElementById("buscador");
 const listaEl = document.getElementById("lista");
 
-// Normaliza el texto: pasa a minúsculas y quita tildes/acentos
-const normalizar = (texto) =>
-  (texto ?? "")
+// Quita tildes/acentos y pasa todo a minúsculas para que la búsqueda sea más cómoda
+const normalizar = (str) =>
+  (str ?? "")
     .toString()
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-// Busca la palabra o frase en todos los campos relevantes de la nota
-function coincideBusqueda(docData, consulta) {
+function buscarEnTodo(item, consulta) {
   const q = normalizar(consulta).trim();
   if (!q) return true;
 
-  const campos = [
-    docData.titulo,
-    docData.acordes,
-    docData.canciones,
-    docData.letra,
-    docData.contenido
-  ];
+  // Busca tanto en el campo "titulo" como en todo el campo "acordes"
+  const titulo = normalizar(item.titulo);
+  const acordes = normalizar(item.acordes);
 
-  return campos.some((valor) => normalizar(valor).includes(q));
+  return titulo.includes(q) || acordes.includes(q);
 }
 
 function renderizar() {
   if (!listaEl) return;
 
-  const filtradas = canciones.filter((c) => coincideBusqueda(c, textoBusqueda));
+  const filtradas = canciones.filter((c) => buscarEnTodo(c, textoBusqueda));
 
   if (filtradas.length === 0) {
     listaEl.innerHTML = `<p>No se encontraron canciones con "${textoBusqueda}".</p>`;
