@@ -4,7 +4,6 @@ import {
     collection,
     addDoc,
     updateDoc,
-    deleteDoc,
     doc,
     query,
     orderBy,
@@ -32,9 +31,18 @@ const btnCancelar = document.getElementById("btnCancelar");
 const estado = document.getElementById("estado");
 const buscador = document.getElementById("buscador");
 const lista = document.getElementById("listaCanciones");
+const btnMenor = document.getElementById("btnMenor");
+const btnMayor = document.getElementById("btnMayor");
 
 let canciones = [];
 let editandoId = null;
+let seleccionadaId = null;
+let tamNota = 22;
+
+function aplicarTamNota() {
+    document.documentElement.style.setProperty("--tam-nota", `${tamNota}px`);
+}
+aplicarTamNota();
 
 function formatearError(err) {
     const code = err?.code || "sin-codigo";
@@ -100,18 +108,20 @@ function render() {
           })
         : canciones;
 
-    lista.innerHTML = visibles.map((c) => `
-        <div class="cancion">
-            <div class="head-cancion">
-                <strong>${resaltar(c.titulo, q)}</strong>
-                <div class="fila">
-                    <button type="button" class="btn-gris" data-edit="${c.id}">Editar</button>
-                    <button type="button" class="btn-rojo" data-del="${c.id}">Borrar</button>
+    lista.innerHTML = visibles.map((c) => {
+        const esSeleccionada = c.id === seleccionadaId;
+        return `
+            <div class="cancion ${esSeleccionada ? "seleccionada" : ""}" data-id="${c.id}">
+                <div class="head-cancion">
+                    <strong>${resaltar(c.titulo, q)}</strong>
+                    <div class="fila">
+                        <button type="button" class="btn-gris" data-edit="${c.id}">Editar</button>
+                    </div>
                 </div>
+                <pre>${resaltar(c.acordes, q)}</pre>
             </div>
-            <pre>${resaltar(c.acordes, q)}</pre>
-        </div>
-    `).join("");
+        `;
+    }).join("");
 }
 
 onSnapshot(
@@ -174,7 +184,17 @@ inputAcordes.addEventListener("keydown", (e) => {
 btnCancelar.addEventListener("click", resetForm);
 buscador.addEventListener("input", render);
 
-lista.addEventListener("click", async (e) => {
+btnMenor.addEventListener("click", () => {
+    tamNota = Math.max(16, tamNota - 2);
+    aplicarTamNota();
+});
+
+btnMayor.addEventListener("click", () => {
+    tamNota = Math.min(36, tamNota + 2);
+    aplicarTamNota();
+});
+
+lista.addEventListener("click", (e) => {
     const editId = e.target.dataset.edit;
     if (editId) {
         const c = canciones.find((x) => x.id === editId);
@@ -189,15 +209,10 @@ lista.addEventListener("click", async (e) => {
         return;
     }
 
-    const delId = e.target.dataset.del;
-    if (delId) {
-        if (!confirm("¿Borrar esta canción?")) return;
-        try {
-            await deleteDoc(doc(db, "canciones", delId));
-            estado.textContent = "Borrada";
-        } catch (err) {
-            console.error("Error al borrar:", err);
-            estado.textContent = `Error borrar: ${formatearError(err)}`;
-        }
-    }
+    const tarjeta = e.target.closest(".cancion");
+    if (!tarjeta) return;
+
+    const id = tarjeta.dataset.id;
+    seleccionadaId = seleccionadaId === id ? null : id;
+    render();
 });

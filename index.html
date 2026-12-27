@@ -7,17 +7,17 @@
     <style>
         :root {
             --fondo-base: #faf6ef;
-            --tarjeta: rgba(255, 253, 249, 0.94);
+            --tarjeta: rgba(255, 253, 249, 0.96);
             --borde: #e6dccb;
             --texto: #1e293b;
             --texto-suave: #64748b;
             --primario: #2563eb;
             --primario-hover: #1d4ed8;
             --dorado: #d97706;
-            --coral: #e11d48;
             --gris: #e2e8f0;
             --gris-texto: #334155;
             --resaltado: #fef08a;
+            --tam-nota: 18px;
         }
 
         * {
@@ -40,11 +40,10 @@
         }
 
         main {
-            max-width: 820px;
+            max-width: 860px;
             margin: 0 auto;
         }
 
-        /* Encabezado con frase */
         .encabezado-adoracion {
             text-align: center;
             background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #78350f 100%);
@@ -73,7 +72,6 @@
             margin: 0;
             font-size: clamp(1.6rem, 4vw, 2.3rem);
             font-weight: 800;
-            letter-spacing: 0.2px;
         }
 
         .subtitulo-frase {
@@ -83,7 +81,6 @@
             font-style: italic;
         }
 
-        /* Formulario */
         #formRapido {
             background: var(--tarjeta);
             border: 1px solid var(--borde);
@@ -125,15 +122,36 @@
             line-height: 1.55;
         }
 
+        .barra-controles {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
         #buscador {
+            flex: 1 1 260px;
+            margin-bottom: 0;
             border-radius: 999px;
             padding: 13px 18px;
-            margin-bottom: 18px;
             border-color: #d6c7b2;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
         }
 
-        /* Botones */
+        .zoom-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--texto-suave);
+        }
+
         .fila {
             display: flex;
             gap: 8px;
@@ -175,13 +193,15 @@
             background: #cbd5e1;
         }
 
-        .btn-rojo {
-            background: var(--coral);
-            color: #ffffff;
+        .btn-zoom {
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
         }
 
-        .btn-rojo:hover {
-            background: #be123c;
+        .btn-zoom:hover {
+            background: #fde68a;
         }
 
         #estado {
@@ -190,7 +210,6 @@
             min-height: 18px;
         }
 
-        /* Tarjetas de canciones */
         #listaCanciones {
             display: flex;
             flex-direction: column;
@@ -199,15 +218,24 @@
 
         .cancion {
             background: var(--tarjeta);
-            border: 1px solid var(--borde);
+            border: 1.5px solid var(--borde);
             border-left: 5px solid var(--primario);
             border-radius: 18px;
             padding: 16px 18px;
             box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
         }
 
         .cancion:nth-child(even) {
             border-left-color: var(--dorado);
+        }
+
+        .cancion.seleccionada {
+            border-color: var(--dorado);
+            border-left: 7px solid var(--dorado);
+            box-shadow: 0 14px 32px rgba(217, 119, 6, 0.18);
+            background: #fffdf8;
         }
 
         .head-cancion {
@@ -222,8 +250,13 @@
         }
 
         .head-cancion strong {
-            font-size: 1.15rem;
+            font-size: 1.18rem;
             color: #0f172a;
+        }
+
+        .cancion.seleccionada .head-cancion strong {
+            font-size: 1.35rem;
+            color: #78350f;
         }
 
         .cancion pre {
@@ -231,16 +264,24 @@
             background: #f8f5ef;
             border: 1px solid #ede4d6;
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 14px 16px;
             white-space: pre-wrap;
             word-wrap: break-word;
             font-family: "Consolas", "Courier New", monospace;
             font-size: 15px;
             line-height: 1.65;
             color: #1e293b;
+            transition: font-size 0.2s;
         }
 
-        /* Resaltado de la frase buscada */
+        /* Cuando se selecciona una canción, las notas salen más grandes */
+        .cancion.seleccionada pre {
+            font-size: var(--tam-nota);
+            line-height: 1.75;
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
         mark.resaltado {
             background-color: var(--resaltado);
             color: #0f172a;
@@ -266,7 +307,7 @@
         <header class="encabezado-adoracion">
             <div class="badge-musical">♪ Adoración &amp; Acordes ♫</div>
             <h1>Hazlo con el corazón</h1>
-            <p class="subtitulo-frase">Cada nota cuenta cuando se toca para Dios</p>
+            <p class="subtitulo-frase">Tocá una canción para agrandar sus notas</p>
         </header>
 
         <form id="formRapido">
@@ -279,11 +320,18 @@
             </div>
         </form>
 
-        <input type="search" id="buscador" placeholder="Buscar canción o frase dentro de los acordes...">
+        <div class="barra-controles">
+            <input type="search" id="buscador" placeholder="Buscar canción o frase dentro de los acordes...">
+            <div class="zoom-box">
+                <span>Notas:</span>
+                <button type="button" id="btnMenor" class="btn-zoom">A-</button>
+                <button type="button" id="btnMayor" class="btn-zoom">A+</button>
+            </div>
+        </div>
 
         <div id="listaCanciones"></div>
     </main>
 
-    <script type="module" src="./app.js?v=7"></script>
+    <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
