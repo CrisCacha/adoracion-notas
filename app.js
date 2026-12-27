@@ -56,6 +56,40 @@ function normalizar(texto = "") {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
+function resaltar(texto = "", consulta = "") {
+    const raw = String(texto);
+    const q = normalizar(consulta).trim();
+    if (!q) return escapar(raw);
+
+    let norm = "";
+    const indices = [];
+    for (let i = 0; i < raw.length; i++) {
+        const chNorm = normalizar(raw[i]);
+        for (let j = 0; j < chNorm.length; j++) {
+            norm += chNorm[j];
+            indices.push(i);
+        }
+    }
+
+    let resultado = "";
+    let ultimo = 0;
+    let pos = norm.indexOf(q);
+
+    while (pos !== -1) {
+        const start = indices[pos];
+        const end = indices[pos + q.length - 1] + 1;
+
+        resultado += escapar(raw.slice(ultimo, start));
+        resultado += `<mark class="resaltado">${escapar(raw.slice(start, end))}</mark>`;
+
+        ultimo = end;
+        pos = norm.indexOf(q, pos + q.length);
+    }
+
+    resultado += escapar(raw.slice(ultimo));
+    return resultado;
+}
+
 function render() {
     const q = normalizar(buscador.value).trim();
     const visibles = q
@@ -69,13 +103,13 @@ function render() {
     lista.innerHTML = visibles.map((c) => `
         <div class="cancion">
             <div class="head-cancion">
-                <strong>${escapar(c.titulo)}</strong>
+                <strong>${resaltar(c.titulo, q)}</strong>
                 <div class="fila">
                     <button type="button" class="btn-gris" data-edit="${c.id}">Editar</button>
                     <button type="button" class="btn-rojo" data-del="${c.id}">Borrar</button>
                 </div>
             </div>
-            <pre>${escapar(c.acordes)}</pre>
+            <pre>${resaltar(c.acordes, q)}</pre>
         </div>
     `).join("");
 }
