@@ -3,98 +3,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Adoración Notas</title>
+    <title>Adoración & Acordes</title>
     <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 820px;
-            margin: 20px auto;
-            padding: 0 12px;
-            background: #f4f6f9;
-            color: #1f2937;
+        :root {
+            --fondo-base: #faf6ef;
+            --tarjeta: rgba(255, 253, 249, 0.94);
+            --borde: #e6dccb;
+            --texto: #1e293b;
+            --texto-suave: #64748b;
+            --primario: #2563eb;
+            --primario-hover: #1d4ed8;
+            --dorado: #d97706;
+            --coral: #e11d48;
+            --gris: #e2e8f0;
+            --gris-texto: #334155;
+            --resaltado: #fef08a;
         }
-        .panel, .cancion {
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 14px;
-        }
-        input, textarea {
-            width: 100%;
+
+        * {
             box-sizing: border-box;
-            padding: 9px 11px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+            color: var(--texto);
+            background-color: var(--fondo-base);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(217, 119, 6, 0.14), transparent 38%),
+                radial-gradient(circle at 90% 15%, rgba(37, 99, 235, 0.12), transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(225, 29, 72, 0.08), transparent 45%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg stroke='%23b45309' stroke-opacity='0.09' stroke-width='1' fill='none'%3E%3Cpath d='M0 32h160M0 40h160M0 48h160M0 56h160M0 64h160'/%3E%3Cpath d='M0 112h160M0 120h160M0 128h160M0 136h160M0 144h160'/%3E%3C/g%3E%3Cg fill='%2392400e' fill-opacity='0.13' font-family='Georgia, serif'%3E%3Ctext x='22' y='52' font-size='26'%3E%E2%99%AB%3C/text%3E%3Ctext x='108' y='46' font-size='22'%3E%E2%99%AA%3C/text%3E%3Ctext x='68' y='92' font-size='24'%3E%E2%99%A9%3C/text%3E%3Ctext x='132' y='132' font-size='28'%3E%E2%99%AC%3C/text%3E%3Ctext x='36' y='136' font-size='20'%3E%E2%99%AB%3C/text%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            padding: 24px 14px 56px;
+        }
+
+        main {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        /* Encabezado con frase */
+        .encabezado-adoracion {
+            text-align: center;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #78350f 100%);
+            color: #fffbeb;
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 12px 28px rgba(30, 41, 59, 0.22);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        .badge-musical {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
             margin-bottom: 10px;
+        }
+
+        .encabezado-adoracion h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+
+        .subtitulo-frase {
+            margin: 8px 0 0;
+            font-size: 0.98rem;
+            color: #fef3c7;
+            font-style: italic;
+        }
+
+        /* Formulario */
+        #formRapido {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-left: 5px solid var(--dorado);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #titulo,
+        #acordes,
+        #buscador {
+            width: 100%;
+            background: #ffffff;
+            color: var(--texto);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
             font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
-        textarea {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            min-height: 150px;
+
+        #titulo:focus,
+        #acordes:focus,
+        #buscador:focus {
+            border-color: var(--primario);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
         }
-        button {
-            padding: 8px 14px;
-            border: 0;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            background: #2563eb;
-            color: #fff;
+
+        #acordes {
+            min-height: 125px;
+            resize: vertical;
+            font-family: "Consolas", "Courier New", monospace;
+            line-height: 1.55;
         }
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+
+        #buscador {
+            border-radius: 999px;
+            padding: 13px 18px;
+            margin-bottom: 18px;
+            border-color: #d6c7b2;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
         }
-        .btn-gris {
-            background: #e5e7eb;
-            color: #111827;
-        }
-        .btn-rojo {
-            background: #dc2626;
-            color: #fff;
-        }
+
+        /* Botones */
         .fila {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
             align-items: center;
         }
-        pre {
-            background: #f9fafb;
-            padding: 10px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            white-space: pre-wrap;
-            margin: 8px 0 0;
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
         }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        #btnGuardar {
+            background: linear-gradient(135deg, var(--primario), #4f46e5);
+            color: #ffffff;
+        }
+
+        #btnGuardar:hover {
+            background: var(--primario-hover);
+        }
+
+        .btn-gris,
+        #btnCancelar {
+            background: var(--gris);
+            color: var(--gris-texto);
+        }
+
+        .btn-gris:hover,
+        #btnCancelar:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-rojo {
+            background: var(--coral);
+            color: #ffffff;
+        }
+
+        .btn-rojo:hover {
+            background: #be123c;
+        }
+
+        #estado {
+            font-size: 13px;
+            color: var(--texto-suave);
+            min-height: 18px;
+        }
+
+        /* Tarjetas de canciones */
+        #listaCanciones {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .cancion {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-left: 5px solid var(--primario);
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+        }
+
+        .cancion:nth-child(even) {
+            border-left-color: var(--dorado);
+        }
+
         .head-cancion {
             display: flex;
             justify-content: space-between;
-            gap: 8px;
             align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #dfd3c3;
         }
-        small {
-            color: #6b7280;
+
+        .head-cancion strong {
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+
+        .cancion pre {
+            margin: 0;
+            background: #f8f5ef;
+            border: 1px solid #ede4d6;
+            border-radius: 12px;
+            padding: 12px 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 15px;
+            line-height: 1.65;
+            color: #1e293b;
+        }
+
+        /* Resaltado de la frase buscada */
+        mark.resaltado {
+            background-color: var(--resaltado);
+            color: #0f172a;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 540px) {
+            body {
+                padding: 14px 10px 44px;
+            }
+
+            .head-cancion {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
 <body>
+    <main>
+        <header class="encabezado-adoracion">
+            <div class="badge-musical">♪ Adoración &amp; Acordes ♫</div>
+            <h1>Hazlo con el corazón</h1>
+            <p class="subtitulo-frase">Cada nota cuenta cuando se toca para Dios</p>
+        </header>
 
-    <form id="formRapido" class="panel">
-        <input type="text" id="titulo" placeholder="Título de la canción..." required autofocus>
-        <textarea id="acordes" placeholder="Pegá los acordes acá... (Ctrl+Enter para guardar)"></textarea>
-        <div class="fila">
-            <button type="submit" id="btnGuardar">Guardar</button>
-            <button type="button" id="btnCancelar" class="btn-gris" style="display:none;">Cancelar edición</button>
-            <small id="estado"></small>
-        </div>
-    </form>
+        <form id="formRapido">
+            <input type="text" id="titulo" placeholder="Título de la canción..." required>
+            <textarea id="acordes" placeholder="Pegá los acordes acá... (Ctrl+Enter para guardar)" required></textarea>
+            <div class="fila">
+                <button type="submit" id="btnGuardar">Guardar</button>
+                <button type="button" id="btnCancelar" class="btn-gris" style="display: none;">Cancelar</button>
+                <span id="estado"></span>
+            </div>
+        </form>
 
-    <input type="search" id="buscador" placeholder="Buscar canción...">
-    <div id="listaCanciones"></div>
+        <input type="search" id="buscador" placeholder="Buscar canción o frase dentro de los acordes...">
 
-    <script type="module" src="app.js"></script>
+        <div id="listaCanciones"></div>
+    </main>
+
+    <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
