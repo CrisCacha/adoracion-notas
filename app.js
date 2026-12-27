@@ -1,158 +1,83 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
-    getFirestore,
-    collection,
-    addDoc,
-    updateDoc,
-    deleteDoc,
-    doc,
-    query,
-    orderBy,
-    onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  getFirestore,
+  collection,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+// Reemplazá esto con tu config real de Firebase
 const firebaseConfig = {
-    apiKey: "AIzaSyCz2OqTitzVydRQrK3sJDoeE6ZELLmSBX0",
-    authDomain: "vamos-a-adorar.firebaseapp.com",
-    projectId: "vamos-a-adorar",
-    storageBucket: "vamos-a-adorar.firebasestorage.app",
-    messagingSenderId: "393477843732",
-    appId: "1:393477843732:web:e030649e106bb50191b001"
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_AUTH_DOMAIN",
+  projectId: "TU_PROJECT_ID",
+  storageBucket: "TU_STORAGE_BUCKET",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "TU_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
+// Cambiá "canciones" si tu colección en Firestore se llama distinto
 const colRef = collection(db, "canciones");
 
-const form = document.getElementById("formRapido");
-const inputTitulo = document.getElementById("titulo");
-const inputAcordes = document.getElementById("acordes");
-const btnGuardar = document.getElementById("btnGuardar");
-const btnCancelar = document.getElementById("btnCancelar");
-const estado = document.getElementById("estado");
-const buscador = document.getElementById("buscador");
-const lista = document.getElementById("listaCanciones");
-
 let canciones = [];
-let editandoId = null;
+let textoBusqueda = "";
 
-function formatearError(err) {
-    const code = err?.code || "sin-codigo";
-    const msg = err?.message || String(err);
-    return `${code} — ${msg}`;
+const inputBuscador = document.getElementById("buscador");
+const listaEl = document.getElementById("lista");
+
+const normalizar = (str) =>
+  (str ?? "")
+    .toString()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+function buscarEnTodo(item, consulta) {
+  const q = normalizar(consulta).trim();
+  if (!q) return true;
+
+  // Recorre todos los valores guardados en el documento (título, letra, acordes, notas, etc.)
+  const textoTotal = normalizar(JSON.stringify(item));
+  return textoTotal.includes(q);
 }
 
-function escapar(texto = "") {
-    return String(texto)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
+function renderizar() {
+  if (!listaEl) return;
+  const filtradas = canciones.filter((c) => buscarEnTodo(c, textoBusqueda));
+
+  listaEl.innerHTML = filtradas
+    .map(
+      (c) => `
+      <article class="nota" data-id="${c.id}">
+        <h3>${c.titulo || "Sin título"}</h3>
+        <pre>${c.contenido || c.letra || c.notas || ""}</pre>
+      </article>
+    `
+    )
+    .join("");
 }
 
-function render() {
-    const q = buscador.value.trim().toLowerCase();
-    const visibles = q
-        ? canciones.filter((c) => (c.titulo || "").toLowerCase().includes(q))
-        : canciones;
-
-    lista.innerHTML = visibles.map((c) => `
-        <div class="cancion">
-            <div class="head-cancion">
-                <strong>${escapar(c.titulo)}</strong>
-                <div class="fila">
-                    <button type="button" class="btn-gris" data-edit="${c.id}">Editar</button>
-                    <button type="button" class="btn-rojo" data-del="${c.id}">Borrar</button>
-                </div>
-            </div>
-            <pre>${escapar(c.acordes)}</pre>
-        </div>
-    `).join("");
+if (inputBuscador) {
+  inputBuscador.addEventListener("input", (e) => {
+    textoBusqueda = e.target.value;
+    renderizar();
+  });
 }
 
-onSnapshot(
-    query(colRef, orderBy("titulo")),
-    (snap) => {
-        canciones = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        render();
-    },
-    (err) => {
-        console.error("Error en onSnapshot:", err);
-        estado.textContent = `Error leer: ${formatearError(err)}`;
-    }
-);
-
-function resetForm() {
-    editandoId = null;
-    form.reset();
-    btnGuardar.textContent = "Guardar";
-    btnCancelar.style.display = "none";
-    inputTitulo.focus();
-}
-
-async function guardarCancion() {
-    const titulo = inputTitulo.value.trim();
-    const acordes = inputAcordes.value;
-    if (!titulo || !acordes.trim()) return;
-
-    btnGuardar.disabled = true;
-    estado.textContent = "Guardando...";
-
-    try {
-        if (editandoId) {
-            await updateDoc(doc(db, "canciones", editandoId), { titulo, acordes });
-            estado.textContent = "Actualizada";
-        } else {
-            await addDoc(colRef, { titulo, acordes });
-            estado.textContent = "Guardada";
-        }
-        resetForm();
-    } catch (err) {
-        console.error("Error al guardar:", err);
-        estado.textContent = `Error: ${formatearError(err)}`;
-    } finally {
-        btnGuardar.disabled = false;
-    }
-}
-
-form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    guardarCancion();
+onSnapshot(colRef, (snapshot) => {
+  canciones = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+  renderizar();
 });
 
-inputAcordes.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        guardarCancion();
-    }
-});
+export async function guardarCancion(datos) {
+  return addDoc(colRef, datos);
+}
 
-btnCancelar.addEventListener("click", resetForm);
-buscador.addEventListener("input", render);
-
-lista.addEventListener("click", async (e) => {
-    const editId = e.target.dataset.edit;
-    if (editId) {
-        const c = canciones.find((x) => x.id === editId);
-        if (!c) return;
-        editandoId = c.id;
-        inputTitulo.value = c.titulo || "";
-        inputAcordes.value = c.acordes || "";
-        btnGuardar.textContent = "Actualizar";
-        btnCancelar.style.display = "inline-block";
-        inputTitulo.focus();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-    }
-
-    const delId = e.target.dataset.del;
-    if (delId) {
-        if (!confirm("¿Borrar esta canción?")) return;
-        try {
-            await deleteDoc(doc(db, "canciones", delId));
-            estado.textContent = "Borrada";
-        } catch (err) {
-            console.error("Error al borrar:", err);
-            estado.textContent = `Error borrar: ${formatearError(err)}`;
-        }
-    }
-});
+export async function actualizarCancion(id, datos) {
+  return updateDoc(doc(db, "canciones", id), datos);
+}
