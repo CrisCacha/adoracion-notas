@@ -49,10 +49,21 @@ function escapar(texto = "") {
         .replaceAll(">", "&gt;");
 }
 
+function normalizar(texto = "") {
+    return String(texto)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
 function render() {
-    const q = buscador.value.trim().toLowerCase();
+    const q = normalizar(buscador.value).trim();
     const visibles = q
-        ? canciones.filter((c) => (c.titulo || "").toLowerCase().includes(q))
+        ? canciones.filter((c) => {
+              const titulo = normalizar(c.titulo);
+              const acordes = normalizar(c.acordes);
+              return titulo.includes(q) || acordes.includes(q);
+          })
         : canciones;
 
     lista.innerHTML = visibles.map((c) => `
